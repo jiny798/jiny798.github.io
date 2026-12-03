@@ -1161,69 +1161,97 @@ def reg_loss(self):
 
 ### 7-5. 전체 코드
 
+지금까지 만든 `DualLayer` 클래스를 모두 합쳤어요. 각 줄이 무슨 일을 하는지 주석으로 달았고, 행렬의 크기는 종양 데이터 훈련 세트(샘플 m = 364개, 특성 30개)에 은닉층 뉴런 10개를 쓸 때 기준이에요. 기호는 파트 6의 기호 카드와 같아요.
+
 ```python
 class DualLayer(SingleLayer):
+    # SingleLayer를 상속해요. activation(), predict(), score(),
+    # update_val_loss()는 SingleLayer의 것을 그대로 물려받아 써요.
 
     def __init__(self, units=10, learning_rate=0.1, l1=0, l2=0):
-        self.units = units
-        self.w1 = None
-        self.b1 = None
-        self.w2 = None
-        self.b2 = None
-        self.a1 = None
-        self.losses = []
-        self.val_losses = []
-        self.lr = learning_rate
-        self.l1 = l1
-        self.l2 = l2
+        self.units = units          # 은닉층의 뉴런 개수 (기본 10개)
+        self.w1 = None              # 은닉층의 가중치 W1, (특성 수, units)
+        self.b1 = None              # 은닉층의 절편 b1, 뉴런마다 1개
+        self.w2 = None              # 출력층의 가중치 W2, (units, 1)
+        self.b2 = None              # 출력층의 절편 b2, 숫자 1개
+        self.a1 = None              # 은닉층의 출력 A1 (역전파에서 다시 쓰려고 저장)
+        self.losses = []            # 에포크마다의 훈련 손실
+        self.val_losses = []        # 에포크마다의 검증 손실
+        self.lr = learning_rate     # 학습률: 가중치를 한 번에 고치는 보폭
+        self.l1 = l1                # L1 규제의 강도 (0이면 L1 규제 없음)
+        self.l2 = l2                # L2 규제의 강도 (0이면 L2 규제 없음)
 
     def forpass(self, x):
+        # 정방향 계산: X → Z1 → A1 → Z2
+        # 은닉층 점수 Z1 = X·W1 + b1  →  (m, 30)·(30, 10) = (m, 10)
         z1 = np.dot(x, self.w1) + self.b1
+        # 은닉층 출력 A1 = 시그모이드(Z1), 크기는 그대로 (m, 10)
         self.a1 = self.activation(z1)
+        # 출력층 점수 Z2 = A1·W2 + b2  →  (m, 10)·(10, 1) = (m, 1)
         z2 = np.dot(self.a1, self.w2) + self.b2
-        return z2
+        return z2                   # 출력층의 시그모이드는 training()에서 적용해요
 
     def backprop(self, x, err):
-        m = len(x)
+        # 역방향 계산. err는 출력층의 오차 -(Y - A2) = 예측 확률 - 정답, (m, 1)
+        m = len(x)                  # 샘플 수. 그레이디언트를 평균 내려고 나눠요
+        # [출력층] 입력(A1)ᵀ · 오차  →  (10, m)·(m, 1) = (10, 1), W2와 같은 크기
         w2_grad = np.dot(self.a1.T, err) / m
+        # 출력층 절편: 입력이 늘 1인 가중치라서 오차를 모두 더하면 돼요
         b2_grad = np.sum(err) / m
+        # [오차를 은닉층으로] 오차 · W2ᵀ: 뉴런마다 W2만큼 책임을 나눠 줘요 → (m, 10)
+        # * A1 * (1 - A1): 시그모이드를 거꾸로 통과해요 (같은 자리끼리 곱하기)
         err_to_hidden = np.dot(err, self.w2.T) * self.a1 * (1 - self.a1)
+        # [은닉층] 입력(X)ᵀ · 도착한 오차  →  (30, m)·(m, 10) = (30, 10), W1과 같은 크기
         w1_grad = np.dot(x.T, err_to_hidden) / m
+        # 은닉층 절편: 도착한 오차를 뉴런마다 세로(샘플 방향)로 더해요 → (10,)
         b1_grad = np.sum(err_to_hidden, axis=0) / m
         return w1_grad, b1_grad, w2_grad, b2_grad
 
     def init_weights(self, n_features):
-        self.w1 = np.ones((n_features, self.units))
-        self.b1 = np.zeros(self.units)
-        self.w2 = np.ones((self.units, 1))
-        self.b2 = 0
+        # 가중치를 모두 1로 시작해요 (파트 8에서 무작위 초기화로 바꿔요)
+        self.w1 = np.ones((n_features, self.units))  # (특성 수, 은닉 뉴런 수)
+        self.b1 = np.zeros(self.units)               # 은닉 뉴런 수만큼 0
+        self.w2 = np.ones((self.units, 1))           # (은닉 뉴런 수, 1)
+        self.b2 = 0                                  # 출력층 절편
 
     def fit(self, x, y, epochs=100, x_val=None, y_val=None):
-        y = y.reshape(-1, 1)
-        y_val = y_val.reshape(-1, 1)
-        m = len(x)
-        self.init_weights(x.shape[1])
-        for i in range(epochs):
+        y = y.reshape(-1, 1)            # 정답을 (m, 1) 열 벡터로 (A2와 크기를 맞춰요)
+        y_val = y_val.reshape(-1, 1)    # 검증 세트의 정답도 열 벡터로
+        m = len(x)                      # 훈련 샘플 수
+        self.init_weights(x.shape[1])   # x.shape[1]은 특성 수 (30)
+        for i in range(epochs):         # 에포크마다 훈련 세트 전체로 한 번씩 고쳐요
+            # 정방향 → 역방향 → 가중치 업데이트를 하고, 예측 확률 A2를 돌려받아요
             a = self.training(x, y, m)
+            # log(0)이 되지 않게 0과 1에 딱 붙은 값을 살짝 잘라요
             a = np.clip(a, 1e-10, 1 - 1e-10)
+            # 로지스틱 손실을 샘플마다 구해서 모두 더해요
             loss = np.sum(-(y * np.log(a) + (1 - y) * np.log(1 - a)))
+            # 규제 손실을 더하고 샘플 수로 나눠 평균 손실을 기록해요
             self.losses.append((loss + self.reg_loss()) / m)
+            # 같은 방법으로 검증 세트의 손실도 기록해요
             self.update_val_loss(x_val, y_val)
 
     def training(self, x, y, m):
-        z = self.forpass(x)
-        a = self.activation(z)
-        err = -(y - a)
+        z = self.forpass(x)             # 정방향 계산: 출력층 점수 Z2, (m, 1)
+        a = self.activation(z)          # A2 = 시그모이드(Z2): 예측 확률, (m, 1)
+        err = -(y - a)                  # 오차 = 예측 확률 - 정답
+        # 오차를 거꾸로 전달해서 네 가지 그레이디언트를 구해요
         w1_grad, b1_grad, w2_grad, b2_grad = self.backprop(x, err)
+        # 규제 항의 미분값을 더해요 (l1, l2가 0이면 아무것도 더해지지 않아요)
+        # 손실을 m으로 나눠 평균을 냈으니 규제 미분값도 m으로 나눠요
+        # 절편은 모델의 복잡도와 상관이 없어서 규제하지 않아요
         w1_grad += (self.l1 * np.sign(self.w1) + self.l2 * self.w1) / m
         w2_grad += (self.l1 * np.sign(self.w2) + self.l2 * self.w2) / m
+        # 경사 하강법: 그레이디언트의 반대 방향으로 학습률만큼 고쳐요
         self.w1 -= self.lr * w1_grad
         self.b1 -= self.lr * b1_grad
         self.w2 -= self.lr * w2_grad
         self.b2 -= self.lr * b2_grad
-        return a
+        return a                        # 손실 계산에 쓰려고 A2를 돌려줘요
 
     def reg_loss(self):
+        # 규제 손실: L1은 가중치 절댓값의 합, L2는 가중치 제곱의 합의 절반
+        # W1과 W2를 모두 규제하고, 절편은 규제하지 않아요
         return self.l1 * (np.sum(np.abs(self.w1)) + np.sum(np.abs(self.w2))) + \
                self.l2 / 2 * (np.sum(self.w1 ** 2) + np.sum(self.w2 ** 2))
 ```
