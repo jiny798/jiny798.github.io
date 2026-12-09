@@ -155,6 +155,18 @@ print(np.round(z_right, 2))
 ```
 {: file="실행 결과" }
 
+- `z_left`, `z_right`는 각각 **왼쪽 샘플(스포츠카 사진)과 오른쪽 샘플(오래된 자동차 사진)의 z**예요. 출력 뉴런 3개(자동차, 비행기, 로켓)가 시그모이드를 통과하기 **전**에 가졌던 값이에요.
+- 2-1의 표는 시그모이드를 이미 통과한 출력 a만 주어졌어요. 소프트맥스는 z에 적용하니까, 시그모이드 식을 거꾸로 풀어 a에서 z를 되돌린 거예요.
+
+| | 자동차 | 비행기 | 로켓 |
+|---|---|---|---|
+| `a_left` (시그모이드 출력) | 0.9 | 0.8 | 0.7 |
+| `z_left` (되돌린 z) | 2.2 | 1.39 | 0.85 |
+| `a_right` (시그모이드 출력) | 0.5 | 0.2 | 0.1 |
+| `z_right` (되돌린 z) | 0 | −1.39 | −2.2 |
+
+시그모이드(2.2) ≈ 0.9, 시그모이드(0) = 0.5처럼 z를 다시 시그모이드에 넣으면 원래 a로 돌아가요. 실제 신경망에서는 이렇게 되돌릴 필요가 없어요. 출력층에서 $$\boldsymbol{Z}_2 = \boldsymbol{A}_1\boldsymbol{W}_2 + \boldsymbol{b}_2$$로 z를 먼저 계산하고, 거기에 시그모이드 대신 소프트맥스를 씌우면 돼요. 여기서는 "시그모이드만 쓰면 생기는 문제"를 출력 a로 먼저 보여 줬기 때문에, 같은 샘플로 비교하려고 거꾸로 계산했어요.
+
 넘파이 배열 연산이라 세 값이 한 번에 계산됐어요. 둘째 줄의 `-0.`은 0과 같은 값이에요(0.5의 z는 0이에요). 이제 왼쪽 샘플에 소프트맥스를 한 단계씩 적용해 볼게요.
 
 ```python
@@ -740,18 +752,27 @@ print(np.bincount(y_train_all))
 from sklearn.model_selection import train_test_split
 x_train, x_val, y_train, y_val = train_test_split(x_train_all, y_train_all,
     stratify=y_train_all, test_size=0.2, random_state=1)
-print(np.bincount(y_train))
-print(np.bincount(y_val))
+print(x_train.shape, x_val.shape)     # 이미지가 몇 장씩 나뉘었나
+print(np.bincount(y_train))           # 훈련 세트의 클래스별 개수
+print(np.bincount(y_val))             # 검증 세트의 클래스별 개수
 ```
 {: file="[코드 5-18] 훈련 세트와 검증 세트 나누기" }
 
 ```text
+(48000, 28, 28) (12000, 28, 28)
 [4800 4800 4800 4800 4800 4800 4800 4800 4800 4800]
 [1200 1200 1200 1200 1200 1200 1200 1200 1200 1200]
 ```
 {: file="실행 결과" }
 
-훈련 세트에는 클래스마다 4,800개, 검증 세트에는 1,200개씩 같은 비율로 나뉘었어요. 분류 문제에서는 이렇게 **클래스의 균형이 맞는지** 확인하는 습관을 들이면 좋아요.
+- 첫 줄: 이미지 6만 장이 훈련 세트 4만 8천 장과 검증 세트 1만 2천 장으로 나뉘었어요. 이미지 한 장은 아직 28×28이에요(1줄로 펼치는 건 다음 셀에서 해요).
+- 둘째, 셋째 줄: 훈련 세트에는 클래스마다 4,800개, 검증 세트에는 1,200개씩 같은 비율로 나뉘었어요.
+
+> **클래스별 개수는 왜 y로만 셀까요?**
+> `x_train`에는 이미지의 픽셀 값만 들어 있어서, 그것만 봐서는 어떤 옷인지 알 수 없어요. 정답 레이블(0~9)은 `y_train`에만 있어요. `train_test_split()`은 x와 y를 **같은 순서로 함께** 나누기 때문에 `x_train[0]`의 정답은 항상 `y_train[0]`이에요. 그래서 `y_train`에 티셔츠(0)가 4,800개라면 `x_train`에도 티셔츠 이미지가 4,800장 있어요. **y만 세도 x의 클래스 구성까지 확인되는** 거예요.
+{: .prompt-info }
+
+`stratify=y_train_all`을 쓴 목적이 "클래스 비율을 두 세트에 똑같이 맞추기"였으니, 그게 제대로 됐는지 바로 확인한 거예요. 분류 문제에서는 이렇게 **클래스의 균형이 맞는지** 확인하는 습관을 들이면 좋아요.
 
 ### 6-8. 정규화하고 1줄로 펼치기
 
@@ -1016,17 +1037,19 @@ y_toy = 3 * x_toy + 2                   # 정답: 기울기 3, 절편 2인 직�
 
 **① 텐서플로의 저수준 기능으로 만들기**
 
-```python
-w = tf.Variable(tf.zeros(shape=(1)))   # 훈련할 가중치 변수
-b = tf.Variable(tf.zeros(shape=(1)))
-optimizer = tf.optimizers.SGD(learning_rate=0.1)
+먼저 텐서플로의 기본 부품만으로 만들어 볼게요. 주석의 ①~⑥은 아래 비교 그림의 단계 번호예요.
 
-for step in range(200):
-    with tf.GradientTape() as tape:       # 연산 과정을 기록해서 자동으로 미분
-        z_net = w * x_toy + b
-        mean_cost = tf.reduce_mean(tf.square(y_toy - z_net))
-    grads = tape.gradient(mean_cost, [w, b])          # 그레이디언트 계산
-    optimizer.apply_gradients(zip(grads, [w, b]))     # 가중치 업데이트
+```python
+w = tf.Variable(tf.zeros(shape=(1)))    # ① 가중치 w를 0으로 시작
+b = tf.Variable(tf.zeros(shape=(1)))    # ① 절편 b도 0으로 시작
+optimizer = tf.optimizers.SGD(learning_rate=0.1)   # ⑤ 고치는 방법(학습률 0.1)
+
+for step in range(200):                 # ⑥ 200번 반복
+    with tf.GradientTape() as tape:     # 블록 안의 계산을 기록해 둬요
+        z_net = w * x_toy + b           # ② 정방향 계산
+        mean_cost = tf.reduce_mean(tf.square(y_toy - z_net))   # ③ 손실
+    grads = tape.gradient(mean_cost, [w, b])          # ④ 미분
+    optimizer.apply_gradients(zip(grads, [w, b]))     # ⑤ 업데이트
 print(w.numpy(), b.numpy())
 ```
 {: file="[코드 5-28] 텐서플로 저수준 기능으로 선형 회귀 만들기" }
@@ -1036,22 +1059,41 @@ print(w.numpy(), b.numpy())
 ```
 {: file="실행 결과" }
 
-- `tf.Variable`: 훈련하면서 바뀌는 값(가중치)을 선언해요.
-- `tf.GradientTape()`: 안에서 한 계산을 기록해 두었다가 `tape.gradient()`로 **미분을 자동으로** 해 줘요. 그래서 `backprop()`을 직접 만들 필요가 없어요.
-- `optimizer.apply_gradients()`: 그레이디언트로 가중치를 고쳐요. 1편의 `w -= w_grad`예요.
+한 줄씩 볼게요. 괄호 안은 1편 `Neuron` 클래스에서 같은 일을 하던 코드예요.
 
-200번 고쳐서 기울기 2.90, 절편 2.05로 정답(3, 2)에 가까워졌어요. 하지만 가중치 선언, 정방향 계산, 손실, 미분, 업데이트를 모두 직접 써야 했어요.
+- `tf.Variable(tf.zeros(shape=(1)))`: 0으로 채운 크기 (1,)짜리 **변수**를 만들어요. 텐서플로는 `Variable`로 만든 값만 "훈련하면서 고칠 값"으로 다뤄요. (1편: `self.w = 1.0`)
+- `tf.optimizers.SGD(learning_rate=0.1)`: 가중치를 고칠 **최적화 도구**예요. SGD는 경사 하강법이고, 한 번에 그레이디언트의 0.1배만큼 고쳐요. 0.1이 3편에서 배운 학습률이에요.
+- `with tf.GradientTape() as tape:`: 이 블록 안에서 한 계산을 **녹음기(tape)처럼 기록**해 둬요. 그래야 나중에 거꾸로 따라가며 미분할 수 있어요.
+- `z_net = w * x_toy + b`: 정방향 계산이에요. `x_toy`가 100개라서 예측 100개가 한 번에 나와요. (1편: `forpass()`)
+- `tf.reduce_mean(tf.square(y_toy - z_net))`: (정답 − 예측)을 제곱(`square`)해서 평균(`reduce_mean`)을 내요. **평균 제곱 오차**예요. (1편: 클래스 밖에서 따로 계산한 [코드 1-19])
+- `tape.gradient(mean_cost, [w, b])`: 기록해 둔 계산을 거꾸로 따라가며 손실을 w와 b로 **자동 미분**해요. (1편: `backprop()`)
+- `optimizer.apply_gradients(zip(grads, [w, b]))`: 그레이디언트와 변수를 짝지어(`zip`) 넘기면 `w = w - 0.1 × (w의 그레이디언트)`처럼 고쳐 줘요. (1편: `self.w -= w_grad`)
+- `w.numpy()`: 텐서플로 변수에 든 값을 넘파이 배열로 꺼내요.
+
+- **샘플 100개를 한 번에** 계산해서 평균 손실로 한 번 고치니, 4편에서 배운 **배치 경사 하강법**이에요. 200번 반복하면 200번 고쳐요.
+- 200번 고친 결과 기울기 2.90, 절편 2.05로 정답(3, 2)에 가까워졌어요.
+
+> **자동 미분은 손으로 한 미분과 같을까요?**
+> w = 0, b = 0에서 시작한 첫 번째 반복의 그레이디언트를 확인해 보면, `tape.gradient()`는 w에 대해 **−4.01**, b에 대해 **−7.0**을 돌려줘요. 평균 제곱 오차를 손으로 미분하면 $$\frac{\partial L}{\partial w} = -2 \times \text{평균}(x(y - \hat{y}))$$, $$\frac{\partial L}{\partial b} = -2 \times \text{평균}(y - \hat{y})$$이고, 숫자를 넣으면 똑같이 −4.01과 −7.0이 나와요. 텐서플로가 연쇄 법칙으로 우리 대신 미분해 준 거예요. (미분이 낯설다면 [보충 글: 미분과 연쇄 법칙](/posts/ml-basics-extra-04-derivative-chain-rule/)을 참고하세요.)
+{: .prompt-tip }
+
+하지만 가중치 선언, 정방향 계산, 손실, 미분, 업데이트, 반복을 모두 직접 써야 했어요.
 
 **② 케라스로 만들기**
 
+이번에는 같은 모델을 케라스로 만들어요.
+
 ```python
-tf.keras.utils.set_random_seed(42)
-toy_model = tf.keras.models.Sequential()
-toy_model.add(tf.keras.Input(shape=(1,)))
-toy_model.add(tf.keras.layers.Dense(1))
-toy_model.compile(optimizer=tf.keras.optimizers.SGD(learning_rate=0.1), loss='mse')
+tf.keras.utils.set_random_seed(42)            # 결과를 고정하는 시드
+toy_model = tf.keras.models.Sequential()      # 층을 쌓을 빈 모델
+toy_model.add(tf.keras.Input(shape=(1,)))     # 입력: 특성 1개
+toy_model.add(tf.keras.layers.Dense(1))       # ①② w, b 만들기 + 정방향 계산
+toy_model.compile(
+    optimizer=tf.keras.optimizers.SGD(learning_rate=0.1),   # ⑤ 고치는 방법
+    loss='mse')                                             # ③ 손실
+# ④⑤⑥ 미분, 업데이트, 200번 반복은 fit()이 알아서 해요
 toy_model.fit(x_toy.reshape(-1, 1), y_toy, epochs=200, verbose=0)
-w_k, b_k = toy_model.layers[0].get_weights()
+w_k, b_k = toy_model.layers[0].get_weights()  # Dense 층의 w, b 꺼내기
 print(w_k.ravel(), b_k)
 ```
 {: file="[코드 5-29] 케라스로 같은 선형 회귀 만들기" }
@@ -1061,13 +1103,21 @@ print(w_k.ravel(), b_k)
 ```
 {: file="실행 결과" }
 
-- `Sequential()`: 층을 쌓을 모델을 만들어요.
-- `Input(shape=(1,))`: 입력이 특성 1개라고 알려 줘요.
-- `Dense(1)`: 뉴런 1개짜리 층이에요. 이게 1편의 뉴런이에요.
-- `compile()`: 최적화 방법과 손실 함수(`'mse'`는 제곱 오차)를 정해요.
-- `fit()`: 훈련해요. 케라스는 입력이 (샘플 수, 특성 수) 크기의 **2차원 배열**이길 기대해서 `reshape(-1, 1)`로 세워서 넘겨요.
+- `set_random_seed(42)`: 케라스는 가중치를 **무작위로** 시작해요(이 예제에서는 w ≈ 1.24, b = 0). 실행할 때마다 같은 결과가 나오게 시작점을 고정해요.
+- `Sequential()`: 층을 **순서대로** 쌓을 빈 모델을 만들어요.
+- `add(Input(shape=(1,)))`: 입력 샘플 하나가 특성 1개짜리라고 알려 줘요.
+- `add(Dense(1))`: 뉴런 1개짜리 완전 연결층을 쌓아요. 이 층이 **w(크기 (1, 1))와 b(크기 (1,))를 알아서 만들고** 정방향 계산 $$wx + b$$도 맡아요. 1편의 뉴런 하나와 같아요.
+- `compile(optimizer=..., loss='mse')`: 훈련 방법을 정해요. 고치는 방법은 학습률 0.1의 경사 하강법, 손실은 `'mse'`(평균 제곱 오차)예요.
+- `fit(..., epochs=200, verbose=0)`: 훈련해요. 미분, 업데이트, 반복을 **모두 알아서** 해요. `verbose=0`은 진행 상황을 출력하지 말라는 뜻이에요.
+- `toy_model.layers[0].get_weights()`: 첫 번째 층(Dense)의 가중치와 절편을 넘파이 배열 목록으로 꺼내요.
+- `w_k.ravel()`: (1, 1) 크기의 가중치를 1차원으로 펴서 보기 좋게 출력해요.
+- **`reshape(-1, 1)`을 하는 이유**: 케라스는 입력이 (샘플 수, 특성 수) 크기의 **2차원 배열**이길 기대해요. `x_toy`는 (100,)이라서 (100, 1)로 세워서 넘겨요.
+- 코드가 훨씬 짧은데 기울기 3.00, 절편 2.00으로 정답을 거의 정확히 찾았어요. 케라스의 `fit()`은 기본으로 샘플 32개씩 나눠서(**미니 배치**) 고치기 때문에, 샘플 100개면 한 에포크에 4번, 200 에포크면 **800번** 고쳐요. [코드 5-28]은 200번이었으니 그만큼 더 다가간 거예요.
 
-코드가 훨씬 짧은데 기울기 3.00, 절편 2.00으로 정답을 거의 정확히 찾았어요. 케라스의 `fit()`은 기본으로 샘플 32개씩 나눠서(미니 배치) 고치기 때문에, 샘플 100개면 한 에포크에 4번, 200 에포크면 800번 고쳐서 [코드 5-28]의 200번보다 더 많이 다가간 거예요. 구글은 케라스를 텐서플로 안에 포함시켜서, 텐서플로 2.0부터 케라스가 텐서플로의 **주력 파이썬 API**가 됐어요.
+![텐서플로 저수준 코드와 케라스 코드 비교](/assets/img/posts/ml-basics/5-c05-tf-vs-keras.svg)
+_같은 선형 회귀를 만드는 여섯 단계예요. 저수준 코드는 모두 직접 쓰고, 케라스는 Dense, compile(), fit()이 대신 해 줘요._
+
+구글은 케라스를 텐서플로 안에 포함시켜서, 텐서플로 2.0부터 케라스가 텐서플로의 **주력 파이썬 API**가 됐어요. 앞으로 만들 큰 신경망도 이 세 단계(층 쌓기 → `compile()` → `fit()`)로 만들어요.
 
 > 옛날 자료에는 `tf.optimizers.SGD(lr=0.01)`처럼 `lr`이라고 쓴 코드가 많아요. 최신 텐서플로에서는 이 이름을 쓸 수 없고 `learning_rate=0.01`로 써야 해요.
 {: .prompt-warning }
