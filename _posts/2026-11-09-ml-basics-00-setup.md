@@ -25,6 +25,7 @@ description: 머신러닝 기초 학습 연재를 직접 코드를 치며 따라
 | 3편 모델 훈련 노하우 | `ml-03-training-know-how.ipynb` |
 | 4편 2개의 층 | `ml-04-two-layers.ipynb` |
 | 5편 다중 분류 | `ml-05-multiclass.ipynb` |
+| 6편 합성곱 신경망 | `ml-06-cnn.ipynb` |
 
 ### 코드 블록 하나 = 셀 하나
 
@@ -61,6 +62,7 @@ print('안녕하세요')
 | **사이킷런(scikit-learn)** | 연습용 데이터와 머신러닝 도구를 줘요 | 1편 |
 | **koreanize-matplotlib** | 그래프의 한글이 네모로 깨지지 않게 해 줘요 | 1편 |
 | **텐서플로(TensorFlow)** | 신경망을 쉽게 만드는 도구예요 | 5편 |
+| **싸이파이(SciPy)** | 과학 계산 도구예요. 사이킷런을 설치하면 함께 설치돼요 | 6편 |
 
 ### 1-2. 노트북이란?
 
