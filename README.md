@@ -17,6 +17,7 @@ Unity 6.7 LTS의 실제 화면으로 에디터 기초부터 시작해서, 직접
 | 편 | 글 | 날짜 |
 |---|---|---|
 | 1편 | [설치부터 Hello Unity까지, 유니티 에디터와 첫 만남](https://jiny798.github.io/posts/unity-basics-01-setup/) | 2026.12.14 |
+| 2편 | [컴포넌트와 매니저, 싱글톤으로 어디서든 꺼내 쓰는 Managers 만들기](https://jiny798.github.io/posts/unity-basics-02-component-manager/) | 2026.12.14 |
 
 ### 🧠 머신러닝 기초 학습
 
