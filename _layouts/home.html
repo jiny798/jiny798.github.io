@@ -1,0 +1,89 @@
+---
+layout: default
+---
+{%- comment -%}
+  포트폴리오형 홈 (Chirpy 7.6 의 home.html 을 대신해요).
+  1쪽: 소개(hero) + 연재 카드 + 최근 글, 2쪽부터: 글 목록만.
+{%- endcomment -%}
+
+{% include lang.html %}
+
+{%- assign all_posts = site.posts | where_exp: 'item', 'item.hidden != true' -%}
+{%- assign last_post = all_posts | first -%}
+
+<div class="jy-home">
+  {% if paginator.page == 1 %}
+    <section class="jy-hero">
+      <p class="jy-eyebrow">Backend Developer · Study Log</p>
+      <h1 class="jy-hero-title">공부한 것을 <span class="jy-gradient-text">코드와 그림</span>으로<br>정리하는 기록장</h1>
+      <p class="jy-hero-desc">
+        백엔드 개발자 jiny798의 공부 기록이에요. 직접 실행한 코드와 직접 찍은 화면으로,
+        처음 배우는 사람도 따라올 수 있게 한 단계씩 풀어 써요.
+      </p>
+      <div class="jy-hero-actions">
+        <a class="jy-btn jy-btn-primary" href="{{ '/series/' | relative_url }}">
+          <i class="fas fa-book-open" aria-hidden="true"></i> 연재 보기
+        </a>
+        <a class="jy-btn" href="https://github.com/{{ site.github.username }}" target="_blank" rel="noopener noreferrer">
+          <i class="fab fa-github" aria-hidden="true"></i> GitHub
+        </a>
+        <a class="jy-btn" href="{{ '/about/' | relative_url }}">
+          <i class="fas fa-user" aria-hidden="true"></i> 소개
+        </a>
+      </div>
+      <ul class="jy-stats">
+        <li><strong>{{ all_posts.size }}</strong><span>글</span></li>
+        <li><strong>{{ site.data.series.size }}</strong><span>연재</span></li>
+        <li><strong>{{ last_post.date | date: '%Y.%m.%d' }}</strong><span>최근 업데이트</span></li>
+      </ul>
+    </section>
+
+    <section class="jy-section">
+      <div class="jy-section-head">
+        <h2>연재</h2>
+        <a href="{{ '/series/' | relative_url }}">전체 목차 <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      {% include jy-series-cards.html %}
+    </section>
+  {% endif %}
+
+  <section class="jy-section">
+    <div class="jy-section-head">
+      <h2>{% if paginator.page == 1 %}최근 글{% else %}글 목록 {{ paginator.page }}쪽{% endif %}</h2>
+      <a href="{{ '/archives/' | relative_url }}">모든 글 <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+
+    <div class="jy-post-grid">
+      {% for post in paginator.posts %}
+        {%- assign label = post.categories | last -%}
+        {%- assign title = post.title -%}
+        {%- assign first_char = title | slice: 0 -%}
+        {%- if first_char == '[' and title contains '] ' -%}
+          {%- assign parts = title | split: '] ' -%}
+          {%- assign label = parts[0] | remove_first: '[' -%}
+          {%- assign title = title | remove_first: parts[0] | remove_first: '] ' -%}
+        {%- endif -%}
+        {%- assign series_color = '' -%}
+        {%- for s in site.data.series -%}
+          {%- if post.categories contains s.category -%}
+            {%- capture series_color -%}--jy-from: {{ s.color_from }}; --jy-to: {{ s.color_to }};{%- endcapture -%}
+          {%- endif -%}
+        {%- endfor -%}
+        <article class="jy-post-card" style="{{ series_color }}">
+          <a href="{{ post.url | relative_url }}">
+            <div class="jy-post-top">
+              <span class="jy-label">{{ label }}</span>
+              <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y.%m.%d' }}</time>
+            </div>
+            <h3>{{ title }}</h3>
+            <p>{% include post-summary.html max_length=140 %}</p>
+          </a>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+{% if paginator.total_pages > 1 %}
+  {% include post-paginator.html %}
+{% endif %}

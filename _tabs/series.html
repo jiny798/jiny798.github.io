@@ -1,0 +1,65 @@
+---
+title: Series
+icon: fas fa-book-open
+order: 1
+---
+{%- comment -%} 연재별 목차. _data/series.yml 과 글의 categories 로 자동으로 만들어져요. {%- endcomment -%}
+<div class="jy-wide" hidden></div>
+<p class="jy-page-lead">
+  처음부터 순서대로 읽을 수 있게 연재별로 모았어요. 본편은 위에서부터 차례대로 읽고,
+  보충 글은 본편을 읽다가 막히는 개념이 있을 때 펼쳐 보면 돼요.
+</p>
+
+{% for s in site.data.series %}
+  {%- assign s_posts = site.categories[s.category] | default: empty | sort: 'date' -%}
+  <section class="jy-series-block" id="{{ s.id }}" style="--jy-from: {{ s.color_from }}; --jy-to: {{ s.color_to }};">
+    <header class="jy-series-head">
+      <div class="jy-series-icon"><i class="{{ s.icon }}" aria-hidden="true"></i></div>
+      <div>
+        <h2>{{ s.title }}</h2>
+        <p>{{ s.description }}</p>
+        <ul class="jy-chips">
+          {%- for t in s.stack -%}<li>{{ t }}</li>{%- endfor -%}
+        </ul>
+      </div>
+    </header>
+
+    <ol class="jy-toc">
+      {%- for p in s_posts -%}
+        {%- unless p.title contains s.extra_marker -%}
+          {%- assign parts = p.title | split: '] ' -%}
+          {%- assign ep = parts[0] | remove_first: '[' | remove_first: s.title | strip -%}
+          {%- assign ttl = p.title | remove_first: parts[0] | remove_first: '] ' -%}
+          <li>
+            <a href="{{ p.url | relative_url }}">
+              <span class="jy-ep">{{ ep }}</span>
+              <span class="jy-ttl">{{ ttl }}</span>
+              <time datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: '%Y.%m.%d' }}</time>
+            </a>
+          </li>
+        {%- endunless -%}
+      {%- endfor -%}
+    </ol>
+
+    {%- assign has_extra = false -%}
+    {%- for p in s_posts -%}{%- if p.title contains s.extra_marker -%}{%- assign has_extra = true -%}{%- endif -%}{%- endfor -%}
+    {%- if has_extra -%}
+      <h3 class="jy-toc-sub">보충 글</h3>
+      <ul class="jy-toc jy-toc-extra">
+        {%- for p in s_posts -%}
+          {%- if p.title contains s.extra_marker -%}
+            {%- assign parts = p.title | split: '] ' -%}
+            {%- assign ttl = p.title | remove_first: parts[0] | remove_first: '] ' -%}
+            <li>
+              <a href="{{ p.url | relative_url }}">
+                <span class="jy-ep">보충</span>
+                <span class="jy-ttl">{{ ttl }}</span>
+                <time datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: '%Y.%m.%d' }}</time>
+              </a>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </section>
+{% endfor %}

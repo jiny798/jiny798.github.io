@@ -1,0 +1,24 @@
+# 연재 목록: 홈, 연재 탭, 소개 페이지의 카드가 이 파일을 읽어요.
+# category  : 글 머리말 categories 의 두 번째 값과 같아야 해요 (글 수를 여기서 셉니다)
+# extra_marker : 제목에 이 글자가 있으면 "보충 글"로 따로 모아요
+# 새 연재를 시작하면 여기에 한 항목을 추가해요.
+
+- id: unity-basics
+  title: 유니티 기초
+  category: 유니티 기초
+  extra_marker: 보충
+  icon: fas fa-gamepad
+  color_from: "#0ea5e9"
+  color_to: "#10b981"
+  description: Unity 6.7 LTS의 실제 화면으로 에디터 기초부터 시작해서, 직접 만든 매니저 코드를 쌓아 작은 RPG까지 만들어 가요.
+  stack: [Unity 6, C#]
+
+- id: ml-basics
+  title: 머신러닝 기초 학습
+  category: 머신러닝 기초 학습
+  extra_marker: 보충
+  icon: fas fa-brain
+  color_from: "#6366f1"
+  color_to: "#a855f7"
+  description: 선형 회귀부터 합성곱 신경망까지, 코드를 한 셀씩 직접 실행하면서 뉴런과 신경망을 처음부터 만들어 봐요.
+  stack: [Python, NumPy, scikit-learn, TensorFlow, Keras]
