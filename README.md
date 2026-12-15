@@ -19,6 +19,7 @@ Unity 6.7 LTS의 실제 화면으로 에디터 기초부터 시작해서, 직접
 | 1편 | [설치부터 Hello Unity까지, 유니티 에디터와 첫 만남](https://jiny798.github.io/posts/unity-basics-01-setup/) | 2026.12.14 |
 | 2편 | [컴포넌트와 매니저, 싱글톤으로 어디서든 꺼내 쓰는 Managers 만들기](https://jiny798.github.io/posts/unity-basics-02-component-manager/) | 2026.12.14 |
 | 3편 | [플레이어 움직이기, Position과 Vector3로 위치와 방향 다루기](https://jiny798.github.io/posts/unity-basics-03-position-vector3/) | 2026.12.15 |
+| 4편 | [회전과 입력 매니저, Quaternion으로 바라보고 Input System과 비교하기](https://jiny798.github.io/posts/unity-basics-04-rotation-input-manager/) | 2026.12.15 |
 
 ### 🧠 머신러닝 기초 학습
 
