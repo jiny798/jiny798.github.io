@@ -164,7 +164,7 @@ print(tf.__version__)"""),
 print(x_test.shape, y_test.shape)"""),
 ("5-15", "첫 번째 이미지 그려 보기", """plt.imshow(x_train_all[0], cmap='gray')
 plt.show()
-print(x_train_all[0][10, 10:18])      # 10번째 줄의 픽셀 값 8개"""),
+print(x_train_all[0][10, 10:18])      # 인덱스 10인 줄의 픽셀 값 8개"""),
 ("5-16", "타깃과 클래스 이름 확인하기", """print(y_train_all[:10])
 class_names = ['티셔츠/윗도리', '바지', '스웨터', '드레스', '코트',
                '샌들', '셔츠', '스니커즈', '가방', '앵클부츠']
