@@ -41,38 +41,7 @@ ax.text(13.5,5.3,"결과 (3×3)  mode='same'",ha='center',fontsize=11.5,color=GR
 ax.text(16.0,2.6,'입력과 같은 3×3이 나와요.\n2×2 커널은 가운데가 없어서\n0을 한쪽(오른쪽, 아래)에만\n붙여요.',ha='left',va='center',fontsize=10,color=G,linespacing=1.5)
 save(fig,'6-c08-same2d')
 
-# ---------- c09 channels
-def block(ax,x0,y0,h,w,d,cols,s=0.8,dx=0.35,dy=0.35,labels=None):
-    for k in range(d-1,-1,-1):
-        ox=x0+k*dx; oy=y0+k*dy
-        for i in range(h):
-            for j in range(w):
-                ax.add_patch(Rectangle((ox+j*s,oy+(h-1-i)*s),s,s,fc=cols[k%len(cols)],ec='white',lw=1.2))
-fig,ax=plt.subplots(figsize=(13.5,6.8)); ax.set_xlim(-0.5,27.5); ax.set_ylim(-2.6,11.0); ax.axis('off')
-RGB=['#e57373','#81c784','#64b5f6']
-block(ax,0.3,3.0,3,3,3,RGB,s=1.0,dx=0.55,dy=0.55)
-ax.text(2.3,8.6,'입력 이미지 1장',ha='center',fontsize=12,color=G,fontweight='bold'); ax.text(2.3,7.8,'3×3, 채널 3개 (빨강·초록·파랑)',ha='center',fontsize=9.8,color=G)
-ax.text(5.8,4.6,'⊛',ha='center',va='center',fontsize=24,color=G,family=['DejaVu Sans'])
-block(ax,7.0,3.5,2,2,3,['#c62828','#2e7d32','#1565c0'],s=1.0,dx=0.55,dy=0.55)
-ax.text(8.6,8.6,'커널 1개',ha='center',fontsize=12,color=O,fontweight='bold'); ax.text(8.6,7.8,'2×2, 깊이 3 (채널 수와 같아요)',ha='center',fontsize=9.8,color=G)
-arr(ax,(10.8,4.6),(12.6,4.6),G,1.6)
-for i in range(2):
-    for j in range(2):
-        ax.add_patch(Rectangle((13.0+j,3.6+(1-i)),1,1,fc=O+'55',ec='white',lw=1.2))
-ax.text(14.0,8.6,'출력 1장',ha='center',fontsize=12,color=O,fontweight='bold'); ax.text(14.0,7.8,'2×2, 채널 1개',ha='center',fontsize=9.8,color=G)
-ax.text(14.0,2.9,'채널 3개의 곱을\n모두 더해 숫자 1개',ha='center',va='top',fontsize=9.5,color=G,linespacing=1.4)
-# many kernels
-ax.text(19.0,4.6,'커널 5개라면',ha='center',va='center',fontsize=11,color=P,fontweight='bold')
-arr(ax,(20.5,4.6),(21.6,4.6),G,1.6)
-block(ax,22.0,3.4,2,2,5,['#fbd3ad','#f8bd85','#f4a660','#ee8f43','#e8772e'],s=1.0,dx=0.5,dy=0.5)
-ax.text(24.0,8.6,'특성 맵',ha='center',fontsize=12,color=P,fontweight='bold'); ax.text(24.0,7.8,'2×2, 채널 5개',ha='center',fontsize=9.8,color=G)
-# shape strip
-rbox(ax,0.2,-2.4,27.0,3.4,'#f6f6f6','#cccccc',1.2)
-ax.text(0.8,0.3,'텐서플로가 쓰는 4차원 배열의 모양 ([코드 6-12])',ha='left',fontsize=11,color=G,fontweight='bold')
-ax.text(0.8,-0.6,'입력 x_rgb   (2, 3, 3, 3)  = (샘플 수, 높이, 너비, 채널 수)',ha='left',fontsize=10.5,color=G,family=M)
-ax.text(0.8,-1.35,'커널 w_rgb  (2, 2, 3, 5)  = (높이, 너비, 입력 채널 수, 커널 수)',ha='left',fontsize=10.5,color=G,family=M)
-ax.text(0.8,-2.1,'출력 c_rgb  (2, 2, 2, 5)  = (샘플 수, 높이, 너비, 커널 수)',ha='left',fontsize=10.5,color=G,family=M)
-save(fig,'6-c09-channels')
+# ---------- c09 channels: [코드 6-12]와 같은 값으로 다시 그려서 extras/p6c09/fig.py로 옮겼어요
 
 # ---------- c10 pooling
 XP=np.arange(1,17).reshape(4,4)
