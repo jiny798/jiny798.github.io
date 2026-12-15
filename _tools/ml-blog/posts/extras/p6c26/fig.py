@@ -43,6 +43,6 @@ ax.add_patch(FancyArrowPatch((bx+0.5*bc-0.15,yb-3.55),(bx+2.5*bc+0.15,yb-3.55),a
 ax.text(bx+1.5*bc,yb-4.0,'w 번호가 2 → 1 → 0으로 줄어요',ha='center',va='top',fontsize=11.5,color=O,fontweight='bold')
 ax.text(bx+3*bc+0.55,yb-1.55,'1×5 + 0×1 + 2×2',ha='left',va='center',fontsize=12.5,color=G,family=M)
 ax.text(bx+3*bc+0.55,yb-2.45,'= 9',ha='left',va='center',fontsize=14,color=O,family=M,fontweight='bold')
-ax.text(bx+3*bc+0.55,yb-3.35,'x는 앞에서부터,\nw는 뒤에서부터 읽어요',ha='left',va='center',fontsize=11,color=G,linespacing=1.4)
+ax.text(bx+3*bc+0.55,yb-3.35,'x는 앞에서부터,\nw는 번호를 거꾸로 읽어요',ha='left',va='center',fontsize=11,color=G,linespacing=1.4)
 fig.savefig(f'{OUT}/6-c26-read-column.svg',bbox_inches='tight',pad_inches=0.1); fig.savefig(f'{OUT}/6-c26-read-column.png',dpi=130,bbox_inches='tight',pad_inches=0.1)
 print('ok')

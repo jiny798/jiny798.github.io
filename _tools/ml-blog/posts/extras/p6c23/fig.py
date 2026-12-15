@@ -7,7 +7,7 @@ B,O,G,GR,P,LG='#2f6fdb','#e8772e','#444444','#2a9d5c','#7a3fb0','#888888'
 M=['DejaVu Sans Mono','NanumGothic']
 plt.rcParams.update({'svg.fonttype':'path','font.size':12})
 w=np.array([2,1,5,3]); x=np.array([1,0,2]); Y=np.convolve(x,w); assert list(Y)==[2,1,9,5,10,6]
-X0,X1,Y0,Y1=-0.3,19.0,-15.5,1.6; u=0.44
+X0,X1,Y0,Y1=-0.3,19.0,-14.6,1.6; u=0.44
 fig=plt.figure(figsize=((X1-X0)*u,(Y1-Y0)*u)); ax=fig.add_axes([0,0,1,1]); ax.set_xlim(X0,X1); ax.set_ylim(Y0,Y1); ax.axis('off')
 # --- w legend
 ax.text(0.0,1.0,'w = 박수 한 번(세기 1)을 치면 들리는 소리',ha='left',va='center',fontsize=13.5,color=O,fontweight='bold')
@@ -46,7 +46,7 @@ ax.add_patch(Rectangle((gx+2*c-0.07,ybot-0.07),c+0.14,(yt-0.45)-ybot+0.14,fc='no
 ax.text(gx+6*c+0.2,ybot+ch/2,'= 합성곱',ha='left',va='center',fontsize=12,color=O)
 # --- zoom
 zy=ybot-1.0
-ax.add_patch(FancyBboxPatch((0.0,zy-5.6),18.7,5.5,boxstyle='round,pad=0.02,rounding_size=0.2',fc='#faf7fd',ec='#d9c6ee',lw=1.4))
+ax.add_patch(FancyBboxPatch((0.0,zy-4.6),18.7,4.5,boxstyle='round,pad=0.02,rounding_size=0.2',fc='#faf7fd',ec='#d9c6ee',lw=1.4))
 ax.text(0.3,zy-0.5,'2초에 들리는 소리 9는 어디서 왔을까요?',ha='left',va='center',fontsize=13.5,color=P,fontweight='bold')
 lines=[('0초 박수','2초 전에 침','→ "2초 뒤" 소리','w[2] = 5','× 세기 1 = 5'),
        ('1초 박수','1초 전에 침','→ "1초 뒤" 소리','w[1] = 1','× 세기 0 = 0'),
@@ -59,6 +59,5 @@ for i,(a,b,cc,d,e) in enumerate(lines):
     ax.text(9.6,yy,d,ha='left',va='center',fontsize=12.5,color=O,family=M,fontweight='bold')
     ax.text(12.2,yy,e,ha='left',va='center',fontsize=12.5,color=G)
 ax.text(12.2,zy-3.95,'더하면 5 + 0 + 4 = 9',ha='left',va='center',fontsize=12.5,color=G,fontweight='bold')
-ax.text(0.5,zy-4.85,'x를 0초부터 읽으면 [1, 0, 2], 짝이 되는 w는 [w[2], w[1], w[0]] → 거꾸로예요',ha='left',va='center',fontsize=12.5,color=P,fontweight='bold')
 fig.savefig(f'{OUT}/6-c23-why-flip-echo.svg',bbox_inches='tight',pad_inches=0.1); fig.savefig(f'{OUT}/6-c23-why-flip-echo.png',dpi=130,bbox_inches='tight',pad_inches=0.1)
 print('ok')

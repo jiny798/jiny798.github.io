@@ -34,6 +34,6 @@ for i in range(6):
     terms=' + '.join(f'{xp[i+k]}×{w_r[k]}' for k in range(4))
     ax.text(gx+9*c+0.6,y-c/2,terms,ha='left',va='center',fontsize=12,color=G,family=M)
     ax.text(18.9,y-c/2,f'= {res[i]}',ha='right',va='center',fontsize=13.5,color=O if hl else G,family=M,fontweight='bold')
-ax.text(0.0,yt-c-0.25-6*rh-0.2,'w_r = [3, 5, 1, 2]를 한 칸씩 오른쪽으로 밀어요. 처음 두 번(0초, 1초)은 x 왼쪽으로 삐져나온 자리예요.',ha='left',va='top',fontsize=12,color=G)
+ax.text(0.0,yt-c-0.25-6*rh-0.2,'w_r = [3, 5, 1, 2]를 한 칸씩 오른쪽으로 밀어요. 0·1초와 4·5초는 x의 일부만 겹치는 자리예요.',ha='left',va='top',fontsize=12,color=G)
 fig.savefig(f'{OUT}/6-c24-flip-slide.svg',bbox_inches='tight',pad_inches=0.1); fig.savefig(f'{OUT}/6-c24-flip-slide.png',dpi=130,bbox_inches='tight',pad_inches=0.1)
 print('ok')
